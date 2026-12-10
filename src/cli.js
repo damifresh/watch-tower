@@ -34,6 +34,8 @@ const dest = readEnvOrDefault("SOLANA_DESTINATION", "5sQsyq1d4kAiGncZB6ZdGDqPisR
 // --- Run the watch
 const client = makeClient({ useCaches: Boolean(args.caches ?? true) });
 // Thresholds (static import is fine)
+const cfgStr = (() => { try { return JSON.parse(readFileSync(here("../config/thresholds.json"), "utf8")); } catch { return {}; } })();
+const actionThreshold = typeof cfgStr.actionThreshold === "number" ? cfgStr.actionThreshold : 0.55;
 let all = [];
 let cfg = {};
 try { cfg = JSON.parse(readFileSync(here("../config/thresholds.json"), "utf8")); } catch { cfg = { zscoreAction: 3 }; }
@@ -65,13 +67,20 @@ if (target && !target.snap) {
   console.log("No Coingecko data — refusing to invent numbers.");
   process.exit(0);
 }
+// Only LONG_TAIL_HOT grades (score >= actionThreshold, 0.55) sign.
+// WATCH/COLD grades produce the memo only; the agent refuses to sign
+// an action for an asset it graded "act only if score crosses 0.55".
 if (target && !dryRunOnly) {
-  console.error(`[watch-tower] drafting signed Solana transfer for ${target.id}${target.splMint ? ` (mint ${target.splMint})` : " (wSOL)"}…`);
-  action = await signAction({ id: target.id, symbol: target.coin?.symbol?.toUpperCase(), mint: target.splMint, destination: dest, lamports: target.splMint ? 1000000 : 1000000, decimals: target.decimals || 6, feePayer: undefined });
-  if (existsSync(here("../data/spl_action.json")) === false) {
-    mkdirSync(here("../data"), { recursive: true });
-    writeFileSync(here("../data/spl_action.json"), JSON.stringify(action, null, 2));
-    console.error(`[watch-tower] signed (NOT broadcast) action written to data/spl_action.json`);
+  if (target.scoring.grade === "LONG_TAIL_HOT" && target.scoring.score >= actionThreshold) {
+    console.error(`[watch-tower] grade=${target.scoring.grade} score=${target.scoring.score.toFixed(3)} — drafting signed Solana transfer for ${target.id}${target.splMint ? ` (mint ${target.splMint})` : " (wSOL)"}…`);
+    action = await signAction({ id: target.id, symbol: target.coin?.symbol?.toUpperCase(), mint: target.splMint, destination: dest, lamports: target.splMint ? 1000000 : 1000000, decimals: target.decimals || 6, feePayer: undefined });
+    if (existsSync(here("../data/spl_action.json")) === false) {
+      mkdirSync(here("../data"), { recursive: true });
+      writeFileSync(here("../data/spl_action.json"), JSON.stringify(action, null, 2));
+      console.error(`[watch-tower] signed (NOT broadcast) action written to data/spl_action.json`);
+    }
+  } else {
+    console.error(`[watch-tower] grade=${target.scoring.grade} score=${target.scoring.score?.toFixed(3) ?? "n/a"} (< ${actionThreshold}) — re-poll; no transfer signed this tick.`);
   }
 }
 console.log(target.memo.memo);

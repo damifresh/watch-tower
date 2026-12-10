@@ -2,6 +2,7 @@
   "zscoreAction": 3.0,
   "zscoreRebound": 1.5,
   "movePercentAction": 5.0,
+  "actionThreshold": 0.55,
   "maxActionLamports": 2000000,
   "defaultToken": "solana",
   "watchPollSeconds": 60,
