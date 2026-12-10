@@ -1,0 +1,11 @@
+{
+  "zscoreAction": 3.0,
+  "zscoreRebound": 1.5,
+  "movePercentAction": 5.0,
+  "maxActionLamports": 2000000,
+  "defaultToken": "solana",
+  "watchPollSeconds": 60,
+  "minMarketCapUsd": 10000000,
+  "minVolume24hUsd": 1000000,
+  "useCaches": true
+}

@@ -1,0 +1,28 @@
+{
+  "name": "watch-tower",
+  "version": "0.1.0",
+  "description": "An autonomous, grounded token-mover for the Coingecko × Superteam 'Long Tail' Solana hackathon. Watch Tower polls Coingecko, scores moving tokens, drafts a grounded action memo, and signs a Solana transfer that a human broadcasts on dry-run. Every number in the memo traces to the raw Coingecko response.",
+  "type": "module",
+  "bin": {
+    "watch-tower": "./src/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "demo": "node src/cli.js demo",
+    "test": "node --test",
+    "typecheck": "tsc --noEmit || true"
+  },
+  "keywords": ["coingecko", "solana", "agent", "hackathon", "long-tail"],
+  "author": "Watch Tower",
+  "license": "MIT",
+  "dependencies": {
+    "@solana/spl-token": "^0.4.8",
+    "@solana/web3.js": "^1.95.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
