@@ -56,6 +56,11 @@ function of them (the z-score).
   base64 signature is included in the memo
 - Changing `SOLANA_DESTINATION` or `--dry-run` follows the same code path
 
+**Signing gate.** Only `MOVE`-grade assets (score ≥ 0.55) sign. `WATCH` and `COLD`
+produce the memo only. The `actionThreshold` is read from `config/thresholds.json`
+(`actionThreshold: 0.55`). This matches the memo's own rule ("act only if the score
+crosses 0.55") — the code enforces what the memo says.
+
 ## Methodology (what the agent does and why it triggers)
 | Rule | Condition |
 |---|---|
@@ -63,6 +68,19 @@ function of them (the z-score).
 | **WATCH** | small-cap AND 24h move 2–5% OR z-score 1.5–3 |
 | **COLD** | default |
 | No Coingecko data | **Refuses to act** — never invent numbers |
+
+**Only `MOVE` (score ≥ 0.55) signs a Solana transfer.** `WATCH` and `COLD` produce
+the memo only — no transfer is drafted, no signature is written to disk. The
+agent's verdict and the signing gate are the same rule: `score >= actionThreshold`
+(where `actionThreshold = 0.55` in `config/thresholds.json`).
+
+**Behavior is market-dependent.** The agent acts on *live* Coingecko data. A token
+that scores MOVE today may score WATCH or COLD tomorrow if the move fades — in that
+case the agent correctly produces no signature. The demo video was recorded on
+2026-12-10 while the target token was in MOVE state; the `data/spl_action.json`
+artifact written during that window is the verifiable proof the signing path runs
+end-to-end. Running the same command on a quiet day (or after the move fades) will
+produce only a memo — that is the correct behavior, not a regression.
 
 Edit `config/thresholds.json` and re-run. Same command, different opinion.
 
