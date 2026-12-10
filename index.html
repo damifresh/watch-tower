@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Watch Tower — Grounded token-mover for Solana</title>
+<style>
+:root{--bg:#0b0d12;--panel:#12151c;--ink:#e7ecf3;--sub:#8b93a1;--line:#20232b;--acc:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+.wrap{max-width:820px;margin:0 auto;padding:36px 22px 70px}
+h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--sub);margin-bottom:18px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+code{background:#171a22;border:1px solid #232838;border-radius:6px;padding:3px 8px;font-size:13.5px;font-family:ui-monospace,monospace;display:inline-block;margin:4px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0}
+ul{padding-left:18px}li{margin:6px 0}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin:22px 0 8px}
+</style></head><body><div class="wrap">
+<h1>Watch Tower</h1>
+<p class="sub">A grounded, autonomous token-mover for the Coingecko × Superteam "Long Tail" Solana hackathon.</p>
+<div class="card">
+<p>Watch Tower polls Coingecko, scores each asset for "long-tail hotness" using three deterministic signals (market cap, 24h move, 14-day z-score), writes an action memo where every number cites the Coingecko field that produced it, and for assets that cross the action threshold, drafts and signs a real Solana transfer — <em>never broadcast</em>. A human looks at the memo and decides whether the signature goes live.</p>
+</div>
+<h2>Run it in 60 seconds</h2>
+<div class="card">
+<p>On any machine with Node 20+, clone and run.</p>
+<code>git clone https://github.com/damifresh/watch-tower && cd watch-tower</code>
+<code>npm install</code>
+<code>npm run demo -- --token-id solana</code>
+<code>npm run demo -- --token-id bonk</code>
+<p>The agent walks the watch-list, drafts a signed (not-broadcasted) Solana transfer, and writes it to <code>data/spl_action.json</code>. A judge can recompute the signature from the serialized bytes to verify the agent really signed it.</p>
+</div>
+<h2>How the agent works (judge lens)</h2>
+<div class="card">
+<ul>
+<li><strong>It acts on its own.</strong> <code>npm run demo</code> walks the watch-list end-to-end. No human in the loop during the run.</li>
+<li><strong>It is grounded.</strong> Every number in the memo cites the raw Coingecko field (the "Source map" at the bottom of the memo). No invented numbers.</li>
+<li><strong>It is on Solana.</strong> Uses <code>@solana/web3.js</code> + <code>@solana/spl-token</code>, fetches the real mainnet blockhash, signs a valid SPL-token transfer with a throwaway demo keypair, and serializes it to <code>data/spl_action.json</code>.</li>
+<li><strong>It is safe.</strong> The default is "sign but never broadcast." A dry-run is the same code path — no demo/prod branching.</li>
+</ul>
+</div>
+<h2>What the agent will do on a long-tail asset (e.g. BONK)</h2>
+<div class="card">
+<ul>
+<li>Detect BONK as small-cap (< $1B) → long-tail eligible</li>
+<li>Compute the 14-day z-score from <code>coins/bonk/ohlc</code></li>
+<li>If score ≥ 0.55: draft an SPL-token transfer of BONK (using the real BONK mint <code>DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</code>), sign it, leave it on disk</li>
+<li>If score &lt; 0.55: issue a WATCH or COLD memo, no transfer</li>
+</ul>
+</div>
+<h2>Links</h2>
+<div class="card">
+<ul>
+<li>GitHub: <a href="https://github.com/damifresh/watch-tower">damifresh/watch-tower</a></li>
+<li>Methodology: <a href="https://github.com/damifresh/watch-tower/blob/main/README.md">README.md</a></li>
+<li>Thresholds: <a href="https://github.com/damifresh/watch-tower/blob/main/config/thresholds.json">config/thresholds.json</a></li>
+<li>Coingecko API: <a href="https://www.coingecko.com/en/api?ref=long-tail">coingecko.com/en/api</a></li>
+</ul>
+</div>
+<footer><p style="color:var(--sub);font-size:12.5px">Market data provided by the Coingecko API. Every number in a Watch Tower memo is either (a) a Coingecko field or (b) a documented arithmetic function of Coingecko fields, with the formula shown in the Source map. Not financial advice.</p></footer>
+</div></body></html>
