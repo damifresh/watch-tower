@@ -1,11 +1,6 @@
-# Watch Tower — Solana transfers (dry-run)
-Secrets, caches, and signed action artifacts are never committed.
-node_modules/
-.env
-data/
 out/
-*.keypair
 *.log
 .DS_Store
+.vercel
 .vercel/
 dist/
